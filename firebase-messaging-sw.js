@@ -36,7 +36,7 @@ self.addEventListener("notificationclick", (event) => {
 
   const url =
     event.notification?.data?.link ||
-    "https://protoveres1secon.github.io/protover-wiki/";
+    "https://heheboyme.github.io/Protoveres_Divine-Path-Portal/";
 
   event.waitUntil(
     clients.matchAll({
