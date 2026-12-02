@@ -21,12 +21,12 @@ messaging.onBackgroundMessage((payload) => {
 
   const link =
     payload.data?.link ||
-    "https://protoveres1secon.github.io/protover-wiki/";
+    "https://heheboyme.github.io/Protoveres_Divine-Path-Portal/";
 
   self.registration.showNotification(title, {
     body,
-    icon: "https://protoveres1secon.github.io/protover-wiki/favicon-192.png",
-    badge: "https://protoveres1secon.github.io/protover-wiki/favicon-192.png",
+    icon: "https://heheboyme.github.io/Protoveres_Divine-Path-Portal/favicon-192.png",
+    badge: "https://heheboyme.github.io/Protoveres_Divine-Path-Portal/favicon-192.png",
     data: { link }
   });
 });
