@@ -9,7 +9,9 @@
     "author": "Protoveres Press News Desk",
     "url": "./articles/main-web-new-home.html",
     "featured": true,
-    "status": "published"
+    "status": "published",
+    "trending": true,
+    "trendLabel": "Main Web migration"
   },
   {
     "id": "otako-public-portal",
@@ -20,7 +22,9 @@
     "readTime": "3 min read",
     "author": "Protoveres Press News Desk",
     "url": "./articles/otako-public-portal.html",
-    "status": "published"
+    "status": "published",
+    "trending": true,
+    "trendLabel": "O-Ta-Ko portal"
   },
   {
     "id": "why-two-websites",
@@ -31,6 +35,8 @@
     "readTime": "5 min read",
     "author": "Protoveres Press News Desk",
     "url": "./articles/why-two-websites.html",
-    "status": "published"
+    "status": "published",
+    "trending": true,
+    "trendLabel": "Why two site addresses?"
   }
 ]
