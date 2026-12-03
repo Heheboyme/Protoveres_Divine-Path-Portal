@@ -1,0 +1,70 @@
+// =========================================================
+    // PROTOVERES PRESS — EDITOR ACCESS
+    // The first editor is registered manually in pressEditors/{uid}.
+    // =========================================================
+    function isPressEditor() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/pressEditors/$(request.auth.uid))
+        && get(/databases/$(database)/documents/pressEditors/$(request.auth.uid)).data.role == "editor";
+    }
+// =========================================================
+    // PROTOVERES PRESS
+    // =========================================================
+    match /pressEditors/{uid} {
+      // An authenticated user may inspect only their own editor record.
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list: if isPressEditor();
+      // Editor membership is provisioned in Firebase Console by the project owner.
+      allow create, update, delete: if false;
+    }
+
+    match /pressArticles/{articleId} {
+      // The public may read published stories; drafts are editor-only.
+      allow read: if resource.data.status == "published" || isPressEditor();
+      allow create: if isPressEditor()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 150
+        && request.resource.data.slug is string
+        && request.resource.data.excerpt is string
+        && request.resource.data.content is string
+        && request.resource.data.status in ["draft", "published"];
+      allow update: if isPressEditor()
+        && request.resource.data.authorUid == resource.data.authorUid
+        && request.resource.data.status in ["draft", "published"];
+      allow delete: if isPressEditor();
+    }
+
+    match /pressComments/{commentId} {
+      // Public queries must filter to approved comments.
+      allow read: if resource.data.status == "approved"
+        || isPressEditor()
+        || (request.auth != null && resource.data.authorUid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.articleSlug is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1200
+        && request.resource.data.status == "pending";
+      allow update: if isPressEditor();
+      allow delete: if isPressEditor()
+        || (request.auth != null
+          && resource.data.authorUid == request.auth.uid
+          && resource.data.status == "pending");
+    }
+
+    match /pressInbox/{messageId} {
+      // Public can submit a short message but cannot read the newsroom inbox.
+      allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == "new";
+      allow read, update, delete: if isPressEditor();
+    }
