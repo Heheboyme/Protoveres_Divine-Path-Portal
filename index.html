@@ -45,7 +45,7 @@ body{background:radial-gradient(900px 500px at 8% 0%,#3e22ff3a,transparent 60%),
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 8% 14%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 23% 70%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 38% 25%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 55% 12%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 70% 76%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 82% 35%,#fff 60%,transparent 61%),radial-gradient(1px 1px at 95% 68%,#fff 60%,transparent 61%);background-size:330px 330px,390px 390px,470px 470px,360px 360px,520px 520px,430px 430px,560px 560px}
 .wrap{width:min(1220px,calc(100% - 36px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 16px;position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#020610f2,#020610bb,transparent);backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:58px;object-fit:contain;filter:drop-shadow(0 0 17px #5a7cffaa)}.brand strong{font-size:17px;letter-spacing:.8px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:2px}
-.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{font:inherit;color:#f5f7ff;border:1px solid var(--line);background:#ffffff08;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:900;cursor:pointer}.nav button:hover{background:#ffffff13}.nav .active{background:linear-gradient(135deg,#735cff55,#00cfff22);border-color:#8acfff55}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{font:inherit;color:#f5f7ff;border:1px solid var(--line);background:#ffffff08;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:900;cursor:pointer}.nav button:hover{background:#ffffff13}.nav .press-link{display:inline-flex;align-items:center;font:inherit;color:#f5f7ff;border:1px solid var(--line);background:#ffffff08;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:900;text-decoration:none}.nav .press-link:hover{background:#ffffff13}.nav .active{background:linear-gradient(135deg,#735cff55,#00cfff22);border-color:#8acfff55}
 .shell{border:1px solid var(--line);border-radius:30px;background:linear-gradient(180deg,#ffffff05,#ffffff01),var(--panel2);box-shadow:0 40px 120px #000b,inset 0 1px 0 #ffffff08;padding:24px;margin-bottom:28px}
 .view{display:none}.view.active{display:block}
 .hero{position:relative;overflow:hidden;padding:36px;border:1px solid #8178ff44;border-radius:24px;background:radial-gradient(520px 300px at 88% 20%,#00e1ff18,transparent 72%),radial-gradient(460px 300px at 20% 100%,#ff50ca18,transparent 70%),linear-gradient(145deg,#131a3bc8,#07101fdc)}
@@ -228,6 +228,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;bac
 
 <button data-view="wiki">📖 Wiki</button>
 <button data-view="explore">🌌 Khám phá</button>
+    <a class="press-link" href="./press/">📰 Press</a>
  
     <button id="logoutBtn">↪ Đăng xuất</button>
   </nav>
@@ -255,6 +256,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;bac
         </div>
         <div class="actions" style="margin-top:14px;">
           <a class="cta" href="https://sites.google.com/view/protoveres-wiki/trang-chu" target="_blank" rel="noopener">📖 Đọc Protoveres Wiki</a>
+          <a class="cta" href="./press/">📰 Protoveres Press</a>
         </div>
       </div>
     </div>
