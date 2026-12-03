@@ -42,6 +42,11 @@ function isRestrictionActive(status) {
 }
 function showAccountStatus() {
   const el = $("commentStatus");
+  if (!PUBLIC_COMMENTS_ENABLED) {
+    $("commentSubmit").disabled = true;
+    el.textContent = "New public comments are paused pending service and privacy review.";
+    return;
+  }
   if (!currentUser) {
     $("commentSubmit").disabled = true;
     el.textContent = "Sign in to submit a comment. All comments are reviewed before publication.";
@@ -164,9 +169,11 @@ async function loadComments() {
 onAuthStateChanged(auth,async user=>{
   currentUser = user;
   pressStatus = null;
-  $("readerIdentity").textContent = user ? "Signed in as "+(user.displayName || user.email || "reader") : "Sign in to join the discussion.";
+  $("readerIdentity").textContent = user ? "Signed in as "+(user.displayName || user.email || "reader")+" · reports only" : "Sign in with Google to submit a private report.";
   $("readerSignIn").hidden = !!user;
   $("readerSignOut").hidden = !user;
+  $("commentForm").hidden = true;
+  $("commentsPauseNotice").hidden = false;
   if(user){
     try{const statusSnap=await getDoc(doc(db,"pressUserStatus",user.uid));pressStatus=statusSnap.exists()?statusSnap.data():null;}
     catch(error){console.info("Press member status is unavailable",error?.code||error);}
