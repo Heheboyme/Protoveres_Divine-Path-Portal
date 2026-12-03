@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://protoveres1secon.github.io/protover-wiki/sitemap.xml
+Sitemap: https://heheboyme.github.io/Protoveres_Divine-Path-Portal/sitemap.xml
+Sitemap: https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/sitemap.xml
