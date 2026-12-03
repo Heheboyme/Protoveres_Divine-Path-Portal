@@ -64,7 +64,7 @@ function lead(story) {
   $("leadStory").innerHTML = `<a class="story-card-link" href="${escapeHTML(storyUrl(story))}"><div class="lead-art"><span class="art-tag">LEAD STORY · ${escapeHTML(story.category || "News")}</span></div><div class="lead-copy"><span class="article-category">${escapeHTML(story.category || "News")}</span><h2>${escapeHTML(story.title)}</h2><p>${escapeHTML(story.excerpt || "")}</p>${meta(story)}</div></a>`;
 }
 function renderTop(stories) {
-  $("topStories").innerHTML = stories.slice(1,4).map(s => `<article class="top-story"><span class="article-category">${escapeHTML(s.category || "News")}</span><h3><a href="${escapeHTML(storyUrl(s))}">${escapeHTML(s.title)}</a></h3><p>${escapeHTML(s.excerpt || "")}</p>${meta(s)}</article>`).join("") || '<p class="empty-card">More stories are on the way.</p>';
+  $("topStories").innerHTML = stories.slice(0,3).map(s => `<article class="top-story"><span class="article-category">${escapeHTML(s.category || "News")}</span><h3><a href="${escapeHTML(storyUrl(s))}">${escapeHTML(s.title)}</a></h3><p>${escapeHTML(s.excerpt || "")}</p>${meta(s)}</article>`).join("") || '<p class="empty-card">More stories are on the way.</p>';
 }
 function render() {
   const q = $("storySearch").value.trim().toLowerCase();
