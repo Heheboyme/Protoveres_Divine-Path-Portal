@@ -223,7 +223,15 @@ onAuthStateChanged(auth,async u=>{
  if(!u)return;
  $("uidValue").textContent=u.uid;
  try{const role=await getDoc(doc(db,"pressEditors",u.uid));isEditor=role.exists()&&role.data().role==="editor";}
- catch(e){$("identityText").textContent="Signed in, but the Press editor role could not be checked. Publish the updated Press Firestore Rules first.";return}
+ catch(e){
+  $("accessInstructions").hidden=false;
+  const code=e?.code||"unknown";
+  $("identityText").textContent=code==="permission-denied"
+   ?"Google sign-in succeeded, but Firestore denied access to pressEditors/"+u.uid+". The live rules may not yet include the Press editor permissions for this Firebase project."
+   :"Google sign-in succeeded, but the editor permission lookup failed ("+code+"). Check the live Firestore rules and project configuration.";
+  console.error("Press editor role lookup failed",e);
+  return
+}
  if(!isEditor){$("accessInstructions").hidden=false;$("identityText").textContent="Account signed in — editor permission is not configured.";return}
  $("identityText").textContent="Editorial access verified.";
  $("editorWorkspace").hidden=false;
