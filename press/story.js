@@ -4,7 +4,8 @@ import { getFirestore,doc,getDoc,collection,addDoc,getDocs,query,where,serverTim
 import { firebaseConfig } from "./firebase-config.js";
 import { initializePressShell } from "./site-shell.js";
 
-const PUBLIC_COMMENTS_ENABLED = false;\nconst app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const PUBLIC_COMMENTS_ENABLED = false;
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 initializePressShell(db);
