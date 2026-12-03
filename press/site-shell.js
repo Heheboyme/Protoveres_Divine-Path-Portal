@@ -1,14 +1,10 @@
 import { collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const baseURL = new URL("./", import.meta.url);
 const readKey = "protoveres-press-read-notifications-v1";
-
 function safeHref(value) {
-  try {
-    const url = new URL(value, baseURL);
-    return url.origin === location.origin && url.pathname.startsWith(new URL("./", baseURL).pathname) ? url.href : baseURL.href;
-  } catch { return baseURL.href; }
+  try { const url = new URL(value, baseURL); return url.origin === location.origin && url.pathname.startsWith(baseURL.pathname) ? url.href : baseURL.href; }
+  catch { return baseURL.href; }
 }
 function timeValue(value) {
   if (value?.toDate) return value.toDate().getTime();
@@ -16,19 +12,16 @@ function timeValue(value) {
   const parsed = Date.parse(value || "");
   return Number.isFinite(parsed) ? parsed : 0;
 }
-
 export function initializePressShell(db) {
   if (document.getElementById("pressUniversalRibbon")) return;
   const anchor = document.querySelector(".nav-wrap") || document.querySelector(".reader-top") || document.querySelector(".desk-head");
   if (!anchor) return;
-
   const ribbon = document.createElement("section");
-  ribbon.className = "press-universal-ribbon";
-  ribbon.id = "pressUniversalRibbon";
+  ribbon.className = "press-universal-ribbon"; ribbon.id = "pressUniversalRibbon";
   ribbon.setAttribute("aria-label","Press trends and notifications");
   ribbon.innerHTML = `
     <div class="press-ribbon-inner">
-      <div class="press-trends"><strong><span class="trend-pulse"></span> TOP XU HƯỚNG</strong><div class="press-trend-links" id="pressTrendLinks"><span class="press-ribbon-loading">Loading editorial picks…</span></div></div>
+      <div class="press-trends"><strong><span class="trend-pulse"></span> TOP XU HƯỚNG · EDITOR PICKS</strong><div class="press-trend-links" id="pressTrendLinks"><span class="press-ribbon-loading">Loading editorial picks…</span></div></div>
       <div class="press-notify-wrap">
         <button class="press-notify-button" id="pressNotifyButton" type="button" aria-expanded="false" aria-controls="pressNotifyPanel"><span aria-hidden="true">♧</span> NEWS ALERTS <span class="press-notify-count" id="pressNotifyCount" hidden>0</span></button>
         <div class="press-notify-panel" id="pressNotifyPanel" hidden>
@@ -38,72 +31,46 @@ export function initializePressShell(db) {
       </div>
     </div>`;
   anchor.insertAdjacentElement("afterend",ribbon);
-
-  const notifyButton = document.getElementById("pressNotifyButton");
-  const panel = document.getElementById("pressNotifyPanel");
-  const list = document.getElementById("pressNotifyItems");
-  const count = document.getElementById("pressNotifyCount");
-  let notifications = [];
-  let readIds = new Set();
-  try { readIds = new Set(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch {}
-  const saveRead = () => {
-    try { localStorage.setItem(readKey,JSON.stringify([...readIds].slice(-300))); } catch {}
-  };
-  function renderNotifications() {
-    notifications.sort((a,b)=>b.time-a.time);
-    const unread = notifications.filter(n=>!readIds.has(n.id)).length;
-    count.hidden = unread===0;
-    count.textContent = unread>99 ? "99+" : String(unread);
-    notifyButton.setAttribute("aria-label",unread ? `${unread} unread news alerts` : "News alerts");
-    if (!notifications.length) {
-      list.innerHTML = '<p class="press-notify-empty">No news alerts yet. New publications will appear here.</p>';
-      return;
-    }
-    list.innerHTML = notifications.slice(0,15).map(n=>`
-      <a class="press-notify-item ${readIds.has(n.id)?"is-read":"is-unread"}" href="${escapeHTML(safeHref(n.href))}" data-notification-id="${escapeHTML(n.id)}">
-        <span class="press-notify-dot"></span><span class="press-notify-copy"><strong>${escapeHTML(n.title)}</strong><span>${escapeHTML(n.body || "A new story has been published.")}</span><small>${escapeHTML(n.dateLabel || "Latest update")}</small></span>
-      </a>`).join("");
-    list.querySelectorAll("[data-notification-id]").forEach(link=>link.addEventListener("click",()=>{
-      readIds.add(link.dataset.notificationId);saveRead();renderNotifications();
-    }));
+  const notifyButton=document.getElementById("pressNotifyButton"),panel=document.getElementById("pressNotifyPanel"),list=document.getElementById("pressNotifyItems"),count=document.getElementById("pressNotifyCount");
+  let notifications=[],staticStories=[],liveStories=[];
+  let readIds=new Set();try{readIds=new Set(JSON.parse(localStorage.getItem(readKey)||"[]"))}catch{}
+  const saveRead=()=>{try{localStorage.setItem(readKey,JSON.stringify([...readIds].slice(-300)))}catch{}};
+  function renderTrends(){
+    const merged=[...staticStories,...liveStories].sort((a,b)=>b.time-a.time);
+    const picks=merged.filter(s=>s.trending||s.featured);
+    const selected=(picks.length?picks:merged).slice(0,4);
+    document.getElementById("pressTrendLinks").innerHTML=selected.map(s=>`<a href="${escapeHTML(safeHref(s.href))}">${escapeHTML(s.trendLabel||s.title)}</a>`).join("")||'<span class="press-ribbon-loading">No stories selected yet.</span>';
   }
-  notifyButton.addEventListener("click",()=>{
-    const open=panel.hidden;
-    panel.hidden=!open;
-    notifyButton.setAttribute("aria-expanded",String(open));
-  });
-  document.getElementById("pressNotifyReadAll").addEventListener("click",()=>{
-    notifications.forEach(n=>readIds.add(n.id));saveRead();renderNotifications();
-  });
-  document.addEventListener("click",event=>{
-    if(!ribbon.contains(event.target)){panel.hidden=true;notifyButton.setAttribute("aria-expanded","false");}
-  });
-
+  function renderNotifications(){
+    notifications.sort((a,b)=>b.time-a.time);
+    const unread=notifications.filter(n=>!readIds.has(n.id)).length;
+    count.hidden=unread===0;count.textContent=unread>99?"99+":String(unread);
+    notifyButton.setAttribute("aria-label",unread?`${unread} unread news alerts`:"News alerts");
+    if(!notifications.length){list.innerHTML='<p class="press-notify-empty">No news alerts yet. New publications will appear here.</p>';return}
+    list.innerHTML=notifications.slice(0,15).map(n=>`
+      <a class="press-notify-item ${readIds.has(n.id)?"is-read":"is-unread"}" href="${escapeHTML(safeHref(n.href))}" data-notification-id="${escapeHTML(n.id)}">
+        <span class="press-notify-dot"></span><span class="press-notify-copy"><strong>${escapeHTML(n.title)}</strong><span>${escapeHTML(n.body||"A new story has been published.")}</span><small>${escapeHTML(n.dateLabel||"Latest update")}</small></span>
+      </a>`).join("");
+    list.querySelectorAll("[data-notification-id]").forEach(link=>link.addEventListener("click",()=>{readIds.add(link.dataset.notificationId);saveRead();renderNotifications()}));
+  }
+  notifyButton.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;notifyButton.setAttribute("aria-expanded",String(open))});
+  document.getElementById("pressNotifyReadAll").addEventListener("click",()=>{notifications.forEach(n=>readIds.add(n.id));saveRead();renderNotifications()});
+  document.addEventListener("click",event=>{if(!ribbon.contains(event.target)){panel.hidden=true;notifyButton.setAttribute("aria-expanded","false")}});
   fetch(new URL("./articles.json",import.meta.url),{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(data=>{
     const stories=Array.isArray(data)?data.filter(s=>s.status==="published"):[];
-    const picks=stories.filter(s=>s.trending || s.featured);
-    const selected=(picks.length?picks:stories).slice(0,4);
-    const trendRoot=document.getElementById("pressTrendLinks");
-    trendRoot.innerHTML=selected.map(s=>`<a href="${escapeHTML(safeHref(s.url))}">${escapeHTML(s.trendLabel || s.title)}</a>`).join("") || '<span class="press-ribbon-loading">No topics selected yet.</span>';
-    const staticNotices=stories.map(s=>({
-      id:"static:"+s.id,title:"New story · "+(s.category||"News"),body:s.title,
-      href:s.url,time:timeValue(s.date),dateLabel:s.date||"Latest edition"
-    }));
+    staticStories=stories.map(s=>({id:"static:"+s.id,title:s.title,category:s.category,href:s.url,trending:!!s.trending,featured:!!s.featured,trendLabel:s.trendLabel,time:timeValue(s.date)}));
+    const staticNotices=stories.map(s=>({id:"static:"+s.id,title:"New story · "+(s.category||"News"),body:s.title,href:s.url,time:timeValue(s.date),dateLabel:s.date||"Latest edition"}));
     notifications=staticNotices.concat(notifications.filter(n=>n.source==="firestore"));
-    renderNotifications();
-  }).catch(()=>{document.getElementById("pressTrendLinks").innerHTML='<span class="press-ribbon-loading">See the latest stories below.</span>';renderNotifications();});
-
+    renderTrends();renderNotifications();
+  }).catch(()=>{document.getElementById("pressTrendLinks").innerHTML='<span class="press-ribbon-loading">See the latest stories below.</span>';renderNotifications()});
   try {
-    const publicAlerts=query(collection(db,"pressNotifications"),where("visibility","==","public"));
-    onSnapshot(publicAlerts,snapshot=>{
-      const live=snapshot.docs.map(docSnap=>{
-        const d=docSnap.data();
-        return {id:"live:"+docSnap.id,title:d.title||"Protoveres Press update",body:d.body||"A new story has been published.",href:d.href||"./",time:timeValue(d.createdAt),dateLabel:d.createdAt?.toDate?.().toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})||"Latest update",source:"firestore"};
-      });
-      notifications=notifications.filter(n=>n.source!=="firestore").concat(live);
-      renderNotifications();
-    },error=>{
-      console.info("Live Press alerts unavailable; static story alerts remain visible.",error?.code||error);
-    });
-  } catch(error){console.info("Unable to subscribe to Press alerts",error);}
+    onSnapshot(query(collection(db,"pressArticles"),where("status","==","published")),snapshot=>{
+      liveStories=snapshot.docs.map(d=>{const a=d.data();return{id:"live:"+d.id,title:a.title||"Untitled story",category:a.category,href:"./story.html?id="+encodeURIComponent(d.id),trending:!!a.trending,featured:!!a.featured,trendLabel:a.trendLabel,time:timeValue(a.publishedAt||a.updatedAt)}});
+      renderTrends();
+    },error=>console.info("Live Press trends unavailable; static editorial picks remain visible.",error?.code||error));
+    onSnapshot(query(collection(db,"pressNotifications"),where("visibility","==","public")),snapshot=>{
+      const live=snapshot.docs.map(d=>{const a=d.data();return{id:"live:"+d.id,title:a.title||"Protoveres Press update",body:a.body||"A new story has been published.",href:a.href||"./",time:timeValue(a.createdAt),dateLabel:a.createdAt?.toDate?.().toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})||"Latest update",source:"firestore"}});
+      notifications=notifications.filter(n=>n.source!=="firestore").concat(live);renderNotifications();
+    },error=>console.info("Live Press alerts unavailable; static story alerts remain visible.",error?.code||error));
+  }catch(error){console.info("Unable to subscribe to Press updates",error)}
 }
