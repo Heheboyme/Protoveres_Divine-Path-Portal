@@ -121,7 +121,7 @@ loadStories().catch(error => {
   $("storyCount").textContent = "Edition unavailable";
 });
 
-$("contactForm").addEventListener("submit",async event => {
+$("contactForm")?.addEventListener("submit",async event => {
   event.preventDefault();
   const button = event.currentTarget.querySelector("button[type=submit]");
   const status = $("contactStatus");
