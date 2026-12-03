@@ -10,11 +10,76 @@ const db = getFirestore(app);
 initializePressShell(db);
 const $ = id => document.getElementById(id);
 const safeText = value => String(value ?? "");
-const esc = value => safeText(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let currentUser = null;
 let articleSlug = document.body.dataset.storySlug || "";
 const articleId = new URLSearchParams(location.search).get("id");
+let pressStatus = null;
 
+function normalizeForReview(value) {
+  return safeText(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase()
+    .replace(/[0@]/g,"o").replace(/[1!|]/g,"i").replace(/\s+/g," ")
+    .replace(/(.)\1{2,}/g,"$1$1");
+}
+function inspectComment(value) {
+  const text = normalizeForReview(value);
+  const flags = [];
+  const checks = [
+    ["possible profanity / disguised wording",/\b(d[i1]t|djt|fuck|shit|bitch)\b/.test(text)],
+    ["possible targeted insult",/\b(occho|idiot|moron|loser)\b/.test(text)],
+    ["possible sexual / age-inappropriate content",/\b(porn|xxx|sex|18\+)\b/.test(text)],
+    ["possible account abuse / phishing",/(hack.{0,20}(tai khoan|account)|lay.{0,15}(mat khau|password)|steal.{0,15}(account|password)|phishing|ma xac minh)/.test(text)],
+    ["possible threat",/(tao se giet|toi se giet|kill you|hurt you|threaten you)/.test(text)]
+  ];
+  for (const [label,matched] of checks) if (matched) flags.push(label);
+  return flags;
+}
+function isRestrictionActive(status) {
+  if (!status) return false;
+  if (status.status === "banned") return true;
+  if (status.status !== "suspended") return false;
+  const until = status.until?.toDate?.() || (status.until ? new Date(status.until) : null);
+  return !until || until.getTime() > Date.now();
+}
+function showAccountStatus() {
+  const el = $("commentStatus");
+  if (!currentUser) {
+    $("commentSubmit").disabled = true;
+    el.textContent = "Sign in to submit a comment. All comments are reviewed before publication.";
+    return;
+  }
+  if (isRestrictionActive(pressStatus)) {
+    $("commentSubmit").disabled = true;
+    const until = pressStatus.status === "suspended" ? (pressStatus.until?.toDate?.().toLocaleString() || "until reviewed") : "permanently";
+    el.textContent = "Press participation is currently restricted ("+until+"). You can still read articles and submit an appeal.";
+    return;
+  }
+  $("commentSubmit").disabled = false;
+  if (pressStatus?.status === "warning") {
+    el.textContent = "Community reminder: a previous conduct warning is recorded. Please review the Community Guidelines before posting.";
+  } else {
+    el.textContent = "Comments are sent for editorial review before appearing publicly.";
+  }
+}
+function renderReportForm(comment) {
+  return `<details class="report-widget"><summary>Report this comment</summary>
+    <form class="report-form" data-report-comment="${comment.id}">
+      <select name="reason" required aria-label="Report reason">
+        <option value="">Choose a reason</option>
+        <option value="abusive-language">Abusive or disguised language</option>
+        <option value="harassment">Insult, harassment or bullying</option>
+        <option value="sexual-content">Sexual or age-inappropriate content</option>
+        <option value="privacy">Private information or account details</option>
+        <option value="cyber-abuse">Phishing or account compromise</option>
+        <option value="threats">Threats or incitement</option>
+        <option value="spam">Spam or scam</option>
+        <option value="other">Other concern</option>
+      </select>
+      <textarea name="details" maxlength="500" placeholder="Optional context (max 500 characters)"></textarea>
+      <button type="submit">Send private report</button>
+      <small class="report-status" role="status"></small>
+    </form>
+  </details>`;
+}
 function showParagraphs(text) {
   const root = $("articleBody");
   root.replaceChildren();
@@ -28,7 +93,7 @@ async function loadDynamicArticle() {
   if (!articleId) return;
   const snap = await getDoc(doc(db,"pressArticles",articleId));
   if (!snap.exists() || snap.data().status !== "published") {
-    $("articleBody").innerHTML = '<p>This story is unavailable or has not been published.</p>';
+    $("articleBody").innerHTML = "<p>This story is unavailable or has not been published.</p>";
     $("articleTitle").textContent = "Story unavailable";
     return;
   }
@@ -39,10 +104,9 @@ async function loadDynamicArticle() {
   $("articleCategory").textContent = s.category || "News";
   $("articleDate").textContent = s.dateLabel || (s.publishedAt?.toDate?.() ? s.publishedAt.toDate().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}) : "Latest edition");
   $("articleAuthor").textContent = s.authorName || "Protoveres Press News Desk";
-  document.title = `${s.title || "Story"} | Protoveres Press`;
+  document.title = (s.title || "Story") + " | Protoveres Press";
   showParagraphs(s.content || "");
 }
-
 async function loadComments() {
   if (!articleSlug) return;
   const list = $("commentsList");
@@ -68,20 +132,46 @@ async function loadComments() {
       const text = document.createElement("p");
       text.textContent = c.text || "";
       item.append(head,text);
+      const report = document.createElement("div");
+      report.innerHTML = renderReportForm(c);
+      item.append(report.firstElementChild);
       list.append(item);
     }
+    list.querySelectorAll("form[data-report-comment]").forEach(form=>form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const statusEl=form.querySelector(".report-status");
+      if(!currentUser){statusEl.textContent="Sign in before submitting a report.";return}
+      if(isRestrictionActive(pressStatus)){statusEl.textContent="Your Press participation is restricted. Use the appeal page for a restriction review.";return}
+      const comment=comments.find(x=>x.id===form.dataset.reportComment);
+      if(!comment)return;
+      statusEl.textContent="Sending…";
+      try{
+        await addDoc(collection(db,"pressReports"),{
+          reporterUid:currentUser.uid,targetUid:comment.authorUid||null,targetId:comment.id,
+          targetType:"comment",articleSlug,reason:form.reason.value,details:form.details.value.trim(),
+          excerpt:safeText(comment.text).slice(0,500),status:"open",createdAt:serverTimestamp()
+        });
+        statusEl.textContent="Report sent privately to the newsroom.";
+        form.querySelector("button").disabled=true;
+      }catch(error){console.error(error);statusEl.textContent="Report inbox is not active yet. Please try again later."}
+    }));
   } catch (error) {
     console.info("Reader comments unavailable",error?.code || error);
     list.innerHTML = '<p class="muted">Reader discussion is being connected. Comments will appear here after the Press Firestore rules are published.</p>';
   }
 }
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
   currentUser = user;
-  $("readerIdentity").textContent = user ? `Signed in as ${user.displayName || user.email || "reader"}` : "Sign in to join the discussion.";
+  pressStatus = null;
+  $("readerIdentity").textContent = user ? "Signed in as "+(user.displayName || user.email || "reader") : "Sign in to join the discussion.";
   $("readerSignIn").hidden = !!user;
   $("readerSignOut").hidden = !user;
-  $("commentSubmit").disabled = !user;
+  if(user){
+    try{const statusSnap=await getDoc(doc(db,"pressUserStatus",user.uid));pressStatus=statusSnap.exists()?statusSnap.data():null;}
+    catch(error){console.info("Press member status is unavailable",error?.code||error);}
+  }
+  showAccountStatus();
 });
 $("readerSignIn").addEventListener("click",async()=>{
   try { await signInWithPopup(auth,new GoogleAuthProvider()); }
@@ -92,21 +182,31 @@ $("commentForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const text = $("commentText").value.trim();
   if (!currentUser || !text || !articleSlug) return;
+  if(isRestrictionActive(pressStatus)){showAccountStatus();return}
+  const riskFlags=inspectComment(text);
   $("commentSubmit").disabled = true;
-  $("commentStatus").textContent = "Submitting for moderation…";
+  $("commentStatus").textContent = riskFlags.length
+    ? "Your comment has possible language or safety flags. It will remain private until an editor reviews it."
+    : "Submitting for editorial review…";
   try {
     await addDoc(collection(db,"pressComments"),{
       articleSlug,articleTitle:$("articleTitle").textContent,
       authorUid:currentUser.uid,authorName:currentUser.displayName || "Protoveres Reader",
-      text,status:"pending",createdAt:serverTimestamp()
+      text,status:"pending",riskFlags,createdAt:serverTimestamp()
     });
     $("commentText").value = "";
-    $("commentStatus").textContent = "Thank you. Your comment has been sent for review and will appear after approval.";
+    $("commentStatus").textContent = riskFlags.length
+      ? "Submitted privately for review. A possible issue was flagged for an editor; this is not an automatic finding of a violation."
+      : "Thank you. Your comment has been sent for review and will appear after approval.";
   } catch(error) {
     console.error("Comment submit",error);
-    $("commentStatus").textContent = "Comments are not active yet. The Press database rules may need to be published.";
-  } finally { $("commentSubmit").disabled = !currentUser; }
+    $("commentStatus").textContent = "Comments are not active yet. The Press Firestore rules may need to be published.";
+  } finally { showAccountStatusIfNoMessage(); }
 });
+function showAccountStatusIfNoMessage(){
+  if(!currentUser || isRestrictionActive(pressStatus) || pressStatus?.status==="warning") { showAccountStatus(); return; }
+  $("commentSubmit").disabled=false;
+}
 
 if (articleId) loadDynamicArticle().then(loadComments).catch(error=>{
   console.error(error);
