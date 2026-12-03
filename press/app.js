@@ -133,7 +133,7 @@ $("contactForm").addEventListener("submit",async event => {
   button.textContent = "Sending…";
   status.textContent = "Sending your message securely to the newsroom…";
   try {
-    await addDoc(collection(db,"pressInbox"),{name,email,message,status:"new",createdAt:serverTimestamp(),source:"Protoveres Press"});
+    await addDoc(collection(db,"pressInbox"),{name,email,message,consent:true,status:"new",createdAt:serverTimestamp(),source:"Protoveres Press"});
     event.currentTarget.reset();
     status.textContent = "Your message has been sent to the newsroom. Thank you.";
     status.dataset.state = "success";
