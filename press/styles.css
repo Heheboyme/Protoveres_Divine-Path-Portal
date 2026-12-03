@@ -60,3 +60,7 @@ html[data-theme="dark"]{color-scheme:dark;--ink:#e5ebf1;--muted:#a7b4c0;--faint:
 .moderation-flags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .moderation-flag{padding:3px 6px;background:#ba394618;color:var(--accent);font:700 8px var(--sans);letter-spacing:.2px}
 @media(max-width:700px){.press-ribbon-inner{width:calc(100% - 30px);align-items:flex-start;padding:8px 0;gap:8px}.press-trends{display:block;flex:1}.press-trends>strong{display:block;margin-bottom:5px}.press-trend-links{gap:12px}.press-trend-links a{max-width:150px;font-size:9px}.press-notify-button{padding:7px;font-size:8px}.press-notify-button>span:first-child{display:none}}
+
+.contact-form .contact-consent{grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;color:var(--muted);font:10px/1.6 var(--sans)}
+.contact-form .contact-consent input{width:auto;flex:none;margin:2px 0 0;padding:0}
+.contact-form .contact-consent a{color:var(--accent);font-weight:700}
