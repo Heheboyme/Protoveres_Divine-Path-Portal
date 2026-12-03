@@ -1,5 +1,5 @@
 export const firebaseConfig = {
-  apiKey: "AIzaSyDM3O9b9O5Wsd5c42hSIpj_iiKL1wTLbJNg",
+  apiKey: "AIzaSyDM3O3B9o5Wsd5c42hSIpj_iiKL1wTLbJNg",
   authDomain: "protoveres-wiki.firebaseapp.com",
   projectId: "protoveres-wiki",
   storageBucket: "protoveres-wiki.firebasestorage.app",
