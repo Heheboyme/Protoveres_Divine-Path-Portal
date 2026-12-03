@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why do two similar website addresses exist? | Protoveres Press</title>
+<meta name="description" content="A guide to the old and new Protoveres and O-Ta-Ko addresses, what each one represents, and why similar pages do not automatically share every feature.">
+<link rel="canonical" href="https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/articles/why-two-websites.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../styles.css">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Protoveres Press"><meta property="og:title" content="Why do two similar website addresses exist?"><meta property="og:description" content="A guide to the old and new Protoveres and O-Ta-Ko addresses, what each one represents, and why similar pages do not automatically share every feature.">
+<style>
+.reader-wrap{width:min(920px,calc(100% - 36px));margin:30px auto 70px}.reader-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:20px 0}.reader-top a{color:var(--accent);font-size:10px;font-weight:800}.reader-article{max-width:760px;margin:40px auto}.reader-article h1{font:700 clamp(34px,5vw,55px)/1.1 var(--serif);color:var(--navy);margin:11px 0 14px;letter-spacing:-.8px}.standfirst{font-size:16px;line-height:1.75;color:var(--muted);margin:0}.article-byline{display:flex;gap:14px;flex-wrap:wrap;margin:17px 0 24px;color:var(--faint);font-size:10px}.reader-hero{height:260px;margin:25px 0 30px;position:relative;overflow:hidden;background:radial-gradient(circle at 72% 28%,#fff8,transparent 20%),radial-gradient(circle at 27% 80%,#ba394633,transparent 29%),linear-gradient(125deg,#173754,#6d8290 54%,#c8ad7c)}.reader-hero:after{content:"P";position:absolute;right:8%;bottom:-30%;font:700 340px/1 var(--serif);color:#ffffff25}.article-body{font:16px/1.9 Georgia,serif;color:var(--ink)}.article-body p{margin:0 0 19px}.article-body h2{margin:32px 0 10px;color:var(--navy);font:700 25px/1.2 var(--serif)}.article-body ul{padding-left:22px}.article-callout{margin:24px 0;padding:18px 21px;border-left:3px solid var(--gold);background:var(--soft);font:13px/1.75 var(--sans);color:var(--muted)}.article-callout strong{color:var(--navy)}.reader-footer{margin-top:34px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font:10px var(--sans)}.reader-comments{max-width:760px;margin:45px auto 0;padding-top:25px;border-top:2px solid var(--navy)}.reader-comments h2{font:700 25px var(--serif);color:var(--navy)}.reader-identity{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--muted);font:10px var(--sans)}.reader-identity button{padding:7px 11px;border:1px solid var(--line);background:transparent;color:var(--navy);font-size:10px}.reader-comments textarea{width:100%;min-height:85px;margin:14px 0 8px;padding:12px;border:1px solid var(--line);background:var(--white);color:var(--ink);font:12px var(--sans)}.reader-comments button.submit{padding:10px 14px;border:0;background:var(--navy);color:#fff;font-size:10px;font-weight:800}.reader-comments button:disabled{opacity:.45}.reader-comment{border-bottom:1px solid var(--line);padding:13px 0}.comment-head{display:flex;justify-content:space-between;gap:15px;font:10px var(--sans)}.comment-head time{color:var(--faint)}.reader-comment p{margin:6px 0 0;color:var(--muted);font:12px/1.6 var(--sans);white-space:pre-wrap}.muted{color:var(--muted);font:11px var(--sans)}
+</style>
+</head>
+<body data-story-slug="why-two-websites">
+<header class="container reader-top"><a href="../">← PROTOVERES PRESS</a><a href="../../">MAIN WEB ↗</a></header>
+<main class="reader-wrap">
+<article class="reader-article">
+<div class="article-category">EXPLAINERS</div>
+<h1 id="articleTitle">Why do two similar website addresses exist?</h1>
+<p class="standfirst" id="articleExcerpt">A guide to the old and new Protoveres and O-Ta-Ko addresses, what each one represents, and why similar pages do not automatically share every feature.</p>
+<div class="article-byline"><span id="articleAuthor">Protoveres Press News Desk</span><span id="articleDate">December 3, 2026</span><span>5 min read</span></div>
+<div class="reader-hero" role="img" aria-label="Abstract editorial artwork for Why do two similar website addresses exist?"></div>
+<div class="article-body" id="articleBody"><p>Several Protoveres and O-Ta-Ko pages now have addresses that look similar or display related content. That can be confusing at first. The key is to separate three things: <strong>the website files</strong>, <strong>the hosting service</strong> and <strong>the data backend</strong>.</p>
+<h2>1. Protoveres Main Web: former and current GitHub Pages addresses</h2>
+<p>The former Main Web address is <a href="https://protoveres1secon.github.io/protover-wiki/">protoveres1secon.github.io/protover-wiki/</a>. The current deployment is <a href="https://heheboyme.github.io/Protoveres_Divine-Path-Portal/">heheboyme.github.io/Protoveres_Divine-Path-Portal/</a>. Both are GitHub Pages addresses, but they are served from different GitHub repositories and account paths.</p>
+<p>The current Main Web code continues to use the existing Firebase project for authentication and Firestore. When both deployments query the same backend collection, some records can be visible in both. A changed HTML file, image, navigation item or local interface setting does not automatically synchronize between repositories.</p>
+<h2>2. O-Ta-Ko: Firebase Hosting and GitHub Pages</h2>
+<p>The original O-Ta-Ko site is <a href="https://o-ta-ko-web.web.app">o-ta-ko-web.web.app</a>. The new public static portal is <a href="https://heheboyme.github.io/Otako-Theory-Research/">heheboyme.github.io/Otako-Theory-Research/</a>. These use different hosting services. The GitHub Pages copy publishes the repository’s static files; do not assume that it shares every Firebase login, database or storage feature with the original site.</p>
+<h2>3. A quick way to identify each site</h2>
+<ul>
+<li><strong>Current Protoveres Main Web:</strong> the address contains <code>heheboyme.github.io/Protoveres_Divine-Path-Portal/</code>.</li>
+<li><strong>Former Protoveres Main Web:</strong> the address contains <code>protoveres1secon.github.io/protover-wiki/</code>.</li>
+<li><strong>Original O-Ta-Ko Firebase site:</strong> the address ends in <code>o-ta-ko-web.web.app</code>.</li>
+<li><strong>O-Ta-Ko GitHub Pages portal:</strong> the address contains <code>heheboyme.github.io/Otako-Theory-Research/</code>.</li>
+</ul>
+<div class="article-callout"><strong>Remember:</strong> Similar design and shared project branding do not by themselves mean the sites use the same code, hosting, storage or database. Check the address and the feature being used.</div>
+<h2>Why keep more than one address?</h2>
+<p>A separate deployment can serve as a public copy, a new publishing location or an alternative entry point while an original service remains in place. Keeping both can be useful during a migration, but it also makes it important to label which address is current and which features have been tested on each one.</p>
+<p>Protoveres Press will update this explainer when more features are verified. Where a feature has not been checked, the newsroom will not describe it as working.</p></div>
+<div class="reader-footer">Published by Protoveres Press · December 3, 2026<br>For corrections or clarifications, contact the newsroom from the Press homepage.</div>
+</article>
+<section class="reader-comments">
+<h2>Reader discussion</h2><p class="muted">Comments are reviewed before they appear publicly.</p>
+<div class="reader-identity"><span id="readerIdentity">Checking sign-in…</span><button id="readerSignIn" type="button">Sign in with Google</button><button id="readerSignOut" type="button" hidden>Sign out</button></div>
+<form id="commentForm"><label class="sr-only" for="commentText">Write a comment</label><textarea id="commentText" maxlength="1200" placeholder="Write a thoughtful comment…" required></textarea><button id="commentSubmit" class="submit" type="submit" disabled>Submit for review</button><p class="muted" id="commentStatus" role="status"></p></form>
+<div id="commentsList"></div>
+</section>
+</main>
+<script type="module" src="../story.js"></script>
+</body></html>
