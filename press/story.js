@@ -195,6 +195,26 @@ onAuthStateChanged(auth,async user=>{
     try{const statusSnap=await getDoc(doc(db,"pressUserStatus",user.uid));pressStatus=statusSnap.exists()?statusSnap.data():null;}
     catch(error){console.info("Press member status is unavailable",error?.code||error);}
   }
+  const accountPanel=$("readerAccountStatus");
+  if(accountPanel){
+    if(!user || !pressStatus || !pressStatus.status || pressStatus.status==="active"){
+      accountPanel.hidden=true;accountPanel.textContent="";
+    }else{
+      accountPanel.hidden=false;
+      const until=pressStatus.until?.toDate?.();
+      const timeLabel=until ? " until "+until.toLocaleString() : "";
+      const message=pressStatus.status==="warning"
+        ? "Community warning: "+(pressStatus.reason||"Please review the Community Guidelines.")
+        : pressStatus.status==="suspended"
+          ? "Press participation is temporarily restricted"+timeLabel+". "+(pressStatus.reason||"")
+          : pressStatus.status==="banned"
+            ? "Press participation is permanently restricted. "+(pressStatus.reason||"")
+            : "";
+      accountPanel.textContent=message;
+      const appeal=document.createElement("a");appeal.href="./appeal.html";appeal.textContent=" Appeal this decision";
+      if(pressStatus.status==="suspended"||pressStatus.status==="banned")accountPanel.append(appeal);
+    }
+  }
   showAccountStatus();
 });
 $("readerSignIn").addEventListener("click",async()=>{
