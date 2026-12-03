@@ -31,7 +31,7 @@
   <header class="masthead container">
     <a class="brand" href="./" aria-label="Protoveres Press home">
       <span class="brand-mark">P<span>.</span></span>
-      <span class="brand-copy"><strong>PROTOVERES <em>PRESS</em></strong><small>NEWS · RESEARCH · PERSPECTIVES</small></span>
+      <span class="brand-copy"><strong>PROTOVERES <em>PRESS</em></strong><small>PROJECT UPDATES · EXPLAINERS · RESEARCH NOTES</small></span>
     </a>
     <div class="masthead-motto"><b>INDEPENDENT IN THOUGHT.</b><span>CLEAR IN INFORMATION.</span></div>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Toggle light and dark mode">◐</button>
@@ -50,7 +50,7 @@
   </nav>
   <main id="top">
     <div class="container">
-      <div class="breaking-strip"><span class="breaking-label">NEWS DESK</span><p id="breakingText">The newsroom is preparing its first edition.</p><span class="breaking-date" id="editionStamp">03 DEC 2026</span></div>
+      <div class="breaking-strip"><span class="breaking-label">UPDATE DESK</span><p id="breakingText">The newsroom is preparing its first edition.</p><span class="breaking-date" id="editionStamp">03 DEC 2026</span></div>
       <section class="edition-heading">
         <div><span class="overline">PROJECT UPDATES · EXPLAINERS · RESEARCH NOTES</span><h1>Ideas move the world.<br><i>Stories move ideas.</i></h1><p class="edition-intro">A clear guide to project updates, original concepts, research notes and community developments.</p></div>
         <div class="edition-note"><span class="note-rule"></span><b>THE EDITION</b><span>Independent reporting<br>Thoughtful perspectives<br>Transparent corrections</span></div>
@@ -60,7 +60,7 @@
         <div class="lead-aside"><div class="section-heading compact-heading"><span>THE LATEST</span><a href="#latest">All stories ↗</a></div><div id="topStories" class="top-stories"></div><div class="quote-panel"><span class="quote-mark">“</span><p>Independent in thought.<br>Clear in information.</p><small>THE PROTOVERES PRESS STANDARD</small></div></div>
       </section>
       <section class="section-block" id="latest">
-        <div class="section-heading"><div><span class="section-index">01 / THE PROJECT DESK</span><h2>Latest stories</h2></div><div class="story-tools"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="storySearch" type="search" placeholder="Search the newsroom" aria-label="Search stories"></label><span class="story-count" id="storyCount">Loading stories</span></div></div>
+        <div class="section-heading"><div><span class="section-index">01 / THE PROJECT DESK</span><h2>Latest stories</h2></div><div class="story-tools"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="storySearch" type="search" placeholder="Search project updates" aria-label="Search stories"></label><span class="story-count" id="storyCount">Loading stories</span></div></div>
         <div class="filter-row" id="filters" aria-label="Filter stories">
           <button class="filter-chip active" data-filter="All" type="button">All</button>
           <button class="filter-chip" data-filter="Project updates" type="button">Project updates</button>
@@ -82,18 +82,18 @@
         <aside class="standards-card"><span class="section-index">EDITORIAL PROMISE</span><h3>Clarity over noise.</h3><ul><li>Accurate dates and working links</li><li>Clear distinction between fact and opinion</li><li>Corrections when information changes</li><li>Respect for reader privacy</li></ul><a href="./standards.html" class="text-link">Read editorial standards ↗</a><br><a href="./community-guidelines.html" class="text-link">Community guidelines ↗</a><br><a href="./privacy.html" class="text-link">Privacy notice ↗</a></aside>
       </section>
       <section class="contact-strip">
-        <div><span class="section-index">CONTACT THE NEWSROOM</span><h2>Have a correction or a story tip?</h2><p>Send a message to the editorial desk. Submissions are reviewed before publication.</p></div>
+        <div><span class="section-index">CONTACT THE PROJECT DESK</span><h2>Have a correction or a story tip?</h2><p>Send a message to the editorial desk. Submissions are reviewed before publication.</p></div>
         <form id="contactForm" class="contact-form">
           <label class="sr-only" for="contactName">Your name</label><input id="contactName" maxlength="60" required placeholder="Your name">
           <label class="sr-only" for="contactEmail">Your email</label><input id="contactEmail" type="email" maxlength="120" required placeholder="Email address">
-          <label class="sr-only" for="contactMessage">Message</label><textarea id="contactMessage" maxlength="2000" required placeholder="Your message or correction"></textarea>
+          <label class="sr-only" for="contactMessage">Message</label><textarea id="contactMessage" maxlength="2000" required placeholder="Your message or correction"></textarea><label class="contact-consent"><input id="contactConsent" type="checkbox" required> I have read the <a href="./privacy.html">Privacy Notice</a> and agree to send this message for the project desk to review.</label>
           <button class="button button-dark" type="submit">Send to the project desk ↗</button><p class="form-status" id="contactStatus" role="status">Contact submissions are stored privately for project-desk review when the Press database rules are enabled.</p>
         </form>
       </section>
     </div>
   </main>
   <footer class="footer">
-    <div class="container footer-top"><a class="brand footer-brand" href="./"><span class="brand-mark">P<span>.</span></span><span class="brand-copy"><strong>PROTOVERES <em>PRESS</em></strong><small>NEWS · RESEARCH · PERSPECTIVES</small></span></a><div class="footer-statement">A publication of the Protoveres project.<br>Independent in thought. Clear in information.</div></div>
+    <div class="container footer-top"><a class="brand footer-brand" href="./"><span class="brand-mark">P<span>.</span></span><span class="brand-copy"><strong>PROTOVERES <em>PRESS</em></strong><small>NEWS · RESEARCH · PERSPECTIVES</small></span></a><div class="footer-statement">A project publication by Protoveres.<br>Not a licensed press agency or general news aggregator.</div></div>
     <div class="container footer-bottom"><span>© <span id="year"></span> Protoveres Press. All rights reserved.</span><div><a href="../">Main Web</a><a href="./standards.html">Editorial standards</a><a href="./community-guidelines.html">Community rules</a><a href="./privacy.html">Privacy</a><a href="./faq.html">FAQ</a><a href="./editor.html">Newsroom access</a></div></div>
   </footer>
   <script type="module" src="./app.js"></script>
