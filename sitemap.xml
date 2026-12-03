@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/</loc></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/</loc><priority>1.0</priority></url>
   <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/standards.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/articles/main-web-new-home.html</loc><priority>0.7</priority></url>
-  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/articles/otako-public-portal.html</loc><priority>0.7</priority></url>
-  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/articles/why-two-websites.html</loc><priority>0.7</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/about-protoveres.html</loc><priority>0.7</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/faq.html</loc><priority>0.7</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/community-guidelines.html</loc><priority>0.3</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/privacy.html</loc><priority>0.3</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/standards.html</loc><priority>0.4</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/articles/main-web-new-home.html</loc><priority>0.8</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/articles/otako-public-portal.html</loc><priority>0.8</priority></url>
+  <url><loc>https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/articles/why-two-websites.html</loc><priority>0.8</priority></url>
 </urlset>
