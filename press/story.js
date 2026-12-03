@@ -202,14 +202,17 @@ onAuthStateChanged(auth,async user=>{
     }else{
       accountPanel.hidden=false;
       const until=pressStatus.until?.toDate?.();
+      const expired=pressStatus.status==="suspended"&&until&&until.getTime()<=Date.now();
       const timeLabel=until ? " until "+until.toLocaleString() : "";
       const message=pressStatus.status==="warning"
         ? "Community warning: "+(pressStatus.reason||"Please review the Community Guidelines.")
-        : pressStatus.status==="suspended"
-          ? "Press participation is temporarily restricted"+timeLabel+". "+(pressStatus.reason||"")
-          : pressStatus.status==="banned"
-            ? "Press participation is permanently restricted. "+(pressStatus.reason||"")
-            : "";
+        : pressStatus.status==="suspended"&&expired
+          ? "Your previous Press suspension ended on "+until.toLocaleString()+"."
+          : pressStatus.status==="suspended"
+            ? "Press participation is temporarily restricted"+timeLabel+". "+(pressStatus.reason||"")
+            : pressStatus.status==="banned"
+              ? "Press participation is permanently restricted. "+(pressStatus.reason||"")
+              : "";
       accountPanel.textContent=message;
       const appeal=document.createElement("a");appeal.href="./appeal.html";appeal.textContent=" Appeal this decision";
       if(pressStatus.status==="suspended"||pressStatus.status==="banned")accountPanel.append(appeal);
