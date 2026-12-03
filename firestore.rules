@@ -11,6 +11,20 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/pressEditors/$(request.auth.uid))
         && get(/databases/$(database)/documents/pressEditors/$(request.auth.uid)).data.role == "editor";
     }
+    // A Press sanction does not revoke the Firebase account or Main Web access.
+    function isPressSuspended() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/pressUserStatus/$(request.auth.uid))
+        && (
+          get(/databases/$(database)/documents/pressUserStatus/$(request.auth.uid)).data.status == "banned"
+          || (
+            get(/databases/$(database)/documents/pressUserStatus/$(request.auth.uid)).data.status == "suspended"
+            && get(/databases/$(database)/documents/pressUserStatus/$(request.auth.uid)).data.until is timestamp
+            && get(/databases/$(database)/documents/pressUserStatus/$(request.auth.uid)).data.until > request.time
+          )
+        );
+    }
+
 
 
 
@@ -259,6 +273,7 @@ service cloud.firestore {
         || isPressEditor()
         || (request.auth != null && resource.data.authorUid == request.auth.uid);
       allow create: if request.auth != null
+        && !isPressSuspended()
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.articleSlug is string
         && request.resource.data.text is string
@@ -274,7 +289,8 @@ service cloud.firestore {
 
     match /pressInbox/{messageId} {
       // Public can submit a short message but cannot read the newsroom inbox.
-      allow create: if request.resource.data.name is string
+      allow create: if !isPressSuspended()
+        && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
         && request.resource.data.email is string
@@ -285,6 +301,69 @@ service cloud.firestore {
         && request.resource.data.status == "new";
       allow read, update, delete: if isPressEditor();
     }
+
+    match /pressNotifications/{notificationId} {
+      allow read: if resource.data.visibility == "public" || isPressEditor();
+      allow create: if isPressEditor()
+        && request.resource.data.visibility == "public"
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 180;
+      allow update, delete: if isPressEditor();
+    }
+
+    match /pressUserStatus/{uid} {
+      // Members can inspect only their own Press status; editors manage sanctions.
+      allow get: if (request.auth != null && request.auth.uid == uid) || isPressEditor();
+      allow list: if isPressEditor();
+      allow create, update: if isPressEditor()
+        && request.resource.data.status in ["active", "warning", "suspended", "banned"]
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 700;
+      allow delete: if isPressEditor();
+    }
+
+    match /pressReports/{reportId} {
+      allow create: if request.auth != null
+        && !isPressSuspended()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == "open"
+        && request.resource.data.targetType in ["comment", "user"]
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 500;
+      allow read: if isPressEditor();
+      allow update: if isPressEditor()
+        && request.resource.data.reporterUid == resource.data.reporterUid
+        && request.resource.data.status in ["open", "reviewed", "dismissed"];
+      allow delete: if false;
+    }
+
+    match /pressModLog/{entryId} {
+      allow read: if isPressEditor();
+      allow create: if isPressEditor()
+        && request.resource.data.uid is string
+        && request.resource.data.action is string
+        && request.resource.data.reason is string;
+      allow update, delete: if false;
+    }
+
+    match /pressAppeals/{appealId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 20
+        && request.resource.data.message.size() <= 1800
+        && request.resource.data.status == "pending";
+      allow read: if isPressEditor()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isPressEditor()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.status in ["pending", "accepted", "declined"];
+      allow delete: if false;
+    }
+
 
   }
 }
