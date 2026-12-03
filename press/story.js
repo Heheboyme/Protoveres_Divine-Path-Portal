@@ -111,6 +111,22 @@ async function loadDynamicArticle() {
   $("articleDate").textContent = s.dateLabel || (s.publishedAt?.toDate?.() ? s.publishedAt.toDate().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}) : "Latest edition");
   $("articleAuthor").textContent = s.authorName || "Protoveres Press News Desk";
   document.title = (s.title || "Story") + " | Protoveres Press";
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.content = s.excerpt || s.title || "A Protoveres project update.";
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.href = location.href.split("?")[0] + "?id=" + encodeURIComponent(articleId);
+  let structured = document.getElementById("dynamicArticleStructuredData");
+  if (!structured) { structured = document.createElement("script"); structured.type = "application/ld+json"; structured.id = "dynamicArticleStructuredData"; document.head.append(structured); }
+  structured.textContent = JSON.stringify({
+    "@context":"https://schema.org","@type":"Article",
+    headline:s.title || "Protoveres Press story",
+    description:s.excerpt || "",
+    datePublished:s.publishedAt?.toDate?.().toISOString() || undefined,
+    dateModified:s.updatedAt?.toDate?.().toISOString() || undefined,
+    author:{"@type":"Organization","name":"Protoveres Project Desk"},
+    publisher:{"@type":"Organization","name":"Protoveres Press","url":"https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/"},
+    mainEntityOfPage:location.href
+  });
   showParagraphs(s.content || "");
 }
 async function loadComments() {
