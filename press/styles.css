@@ -64,3 +64,6 @@ html[data-theme="dark"]{color-scheme:dark;--ink:#e5ebf1;--muted:#a7b4c0;--faint:
 .contact-form .contact-consent{grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;color:var(--muted);font:10px/1.6 var(--sans)}
 .contact-form .contact-consent input{width:auto;flex:none;margin:2px 0 0;padding:0}
 .contact-form .contact-consent a{color:var(--accent);font-weight:700}
+
+.contact-hold{padding:20px;background:var(--soft);border-left:3px solid var(--gold);align-self:stretch}
+.contact-hold p{margin:7px 0;color:var(--muted);font-size:11px;line-height:1.7}
