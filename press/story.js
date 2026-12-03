@@ -81,7 +81,7 @@ function renderReportForm(comment) {
         <option value="other">Other concern</option>
       </select>
       <textarea name="details" maxlength="500" placeholder="Optional context (max 500 characters)"></textarea>
-      <button type="submit">Send private report</button>
+      <label><input name="privacyConsent" type="checkbox" required> I have read the <a href="./privacy.html">Privacy Notice</a>.</label><label><input name="guardianAck" type="checkbox" required> If I am under 16, a parent or legal guardian is helping me submit this report.</label><button type="submit">Send private report</button>
       <small class="report-status" role="status"></small>
     </form>
   </details>`;
@@ -164,13 +164,13 @@ async function loadComments() {
       const statusEl=form.querySelector(".report-status");
       if(!currentUser){statusEl.textContent="Sign in before submitting a report.";return}
       if(isRestrictionActive(pressStatus)){statusEl.textContent="Your Press participation is restricted. Use the appeal page for a restriction review.";return}
-      const comment=comments.find(x=>x.id===form.dataset.reportComment);
+      if(!form.querySelector("[name=privacyConsent]").checked||!form.querySelector("[name=guardianAck]").checked){statusEl.textContent="Please confirm the Privacy Notice and parent/guardian statement.";return} const comment=comments.find(x=>x.id===form.dataset.reportComment);
       if(!comment)return;
       statusEl.textContent="Sending…";
       try{
         await addDoc(collection(db,"pressReports"),{
           reporterUid:currentUser.uid,targetUid:comment.authorUid||null,targetId:comment.id,
-          targetType:"comment",articleSlug,reason:form.reason.value,details:form.details.value.trim(),
+          targetType:"comment",articleSlug,reason:form.reason.value,details:form.details.value.trim(),privacyConsent:true,guardianAck:true,
           excerpt:safeText(comment.text).slice(0,500),status:"open",createdAt:serverTimestamp()
         });
         statusEl.textContent="Report sent privately to the newsroom.";
