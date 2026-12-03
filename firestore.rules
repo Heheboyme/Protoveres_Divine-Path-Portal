@@ -294,17 +294,8 @@ service cloud.firestore {
 
     match /pressInbox/{messageId} {
       // Public can submit a short message but cannot read the newsroom inbox.
-      allow create: if !isPressSuspended()
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 60
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 120
-        && request.resource.data.message is string
-        && request.resource.data.message.size() > 0
-        && request.resource.data.message.size() <= 2000
-        && request.resource.data.consent == true
-        && request.resource.data.status == "new";
+      // Contact submissions are paused pending guardian and privacy review.
+      allow create: if false;
       allow read, update, delete: if isPressEditor();
     }
 
