@@ -14,7 +14,7 @@ The initial edition contains three factual project updates dated December 3, 202
 ## Reader submissions and safety
 New public comment submission is currently paused. The UI hides the comment form and the repository-root Firestore rules set public comment creation to `false`. Do not enable it until a responsible adult and qualified local reviewer have checked the service classification, age-safety and privacy requirements that apply.
 
-The public contact form requires the sender to acknowledge the Privacy Notice. Contact messages are private to authorized editors. The Press does not need a reader's phone number, school, identity number, exact home address, password or verification code.
+The public contact form and new public comments are currently paused. The Firestore rules deny new contact submissions. Do not collect reader names, email addresses or messages until a responsible adult has reviewed the privacy obligations and operating process. The Press does not need a reader's phone number, school, identity number, exact home address, password or verification code.
 
 The moderation design provides private reports, warning records, 24-hour and 7-day Press participation suspensions, permanent Press participation restrictions and an appeal queue. Automated language checks are only triage signals. Editors must assess the full context; political disagreement or criticism is not a violation by itself. A Press restriction does not delete the Firebase identity or restrict Protoveres Main Web access.
 
