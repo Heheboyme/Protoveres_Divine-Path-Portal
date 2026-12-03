@@ -27,7 +27,7 @@ async function saveStory(status){
  const title=$("storyTitle").value.trim(),slug=$("storySlug").value.trim().toLowerCase(),excerpt=$("storyExcerpt").value.trim(),content=$("storyContent").value.trim(),category=$("storyCategory").value;
  if(!title||!slug||!excerpt||!content){$("formStatus").textContent="Complete the headline, slug, summary and article body first.";return}
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){$("formStatus").textContent="Use a slug with lowercase letters, numbers and hyphens only.";return}
- const record={title,slug,excerpt,content,category,status,authorUid:user.uid,authorName:user.displayName||"Protoveres Press Editor",updatedAt:serverTimestamp()};
+ const record={title,slug,excerpt,content,category,status,trending:$("storyTrending").checked,authorUid:user.uid,authorName:user.displayName||"Protoveres Press Editor",updatedAt:serverTimestamp()};
  try{
   let previousStatus="draft";
   if(editId){
@@ -60,7 +60,7 @@ async function loadArchive(){
    const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");
    title.textContent=s.title||"Untitled";meta.textContent=(s.category||"News")+" · "+(s.status||"draft");info.append(title,meta);
    const actions=document.createElement("div");actions.className="row-actions";
-   const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>{editId=s.id;$("storyTitle").value=s.title||"";$("storySlug").value=s.slug||"";$("storySlug").disabled=true;$("storyExcerpt").value=s.excerpt||"";$("storyContent").value=s.content||"";$("storyCategory").value=s.category||"Project updates";$("formHeading").textContent="Editing: "+(s.title||"Untitled");window.scrollTo({top:0,behavior:"smooth"})});
+   const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>{editId=s.id;$("storyTitle").value=s.title||"";$("storySlug").value=s.slug||"";$("storySlug").disabled=true;$("storyExcerpt").value=s.excerpt||"";$("storyContent").value=s.content||"";$("storyCategory").value=s.category||"Project updates";$("storyTrending").checked=!!s.trending;$("formHeading").textContent="Editing: "+(s.title||"Untitled");window.scrollTo({top:0,behavior:"smooth"})});
    const status=document.createElement("button");status.className="primary";status.textContent=s.status==="published"?"Unpublish":"Publish";
    status.addEventListener("click",async()=>{try{
      const next=s.status==="published"?"draft":"published";
