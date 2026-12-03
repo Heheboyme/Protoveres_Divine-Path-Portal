@@ -1,0 +1,36 @@
+[
+  {
+    "id": "main-web-new-home",
+    "title": "Protoveres Main Web establishes its new home",
+    "excerpt": "The community portal is now published from the Heheboyme GitHub account, while its existing Firebase project remains the connection point for account and community data.",
+    "category": "Project updates",
+    "date": "December 3, 2026",
+    "readTime": "4 min read",
+    "author": "Protoveres Press News Desk",
+    "url": "./articles/main-web-new-home.html",
+    "featured": true,
+    "status": "published"
+  },
+  {
+    "id": "otako-public-portal",
+    "title": "O-Ta-Ko gains a new public portal on GitHub Pages",
+    "excerpt": "A new static portal gives O-Ta-Ko Research another public entry point, while the original Firebase-hosted website remains a separate deployment.",
+    "category": "Research",
+    "date": "December 3, 2026",
+    "readTime": "3 min read",
+    "author": "Protoveres Press News Desk",
+    "url": "./articles/otako-public-portal.html",
+    "status": "published"
+  },
+  {
+    "id": "why-two-websites",
+    "title": "Why do two similar website addresses exist?",
+    "excerpt": "A guide to the old and new Protoveres and O-Ta-Ko addresses, what each one represents, and why similar pages do not automatically share every feature.",
+    "category": "Explainers",
+    "date": "December 3, 2026",
+    "readTime": "5 min read",
+    "author": "Protoveres Press News Desk",
+    "url": "./articles/why-two-websites.html",
+    "status": "published"
+  }
+]
