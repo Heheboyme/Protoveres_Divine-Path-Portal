@@ -1,37 +1,43 @@
-# Protoveres Press
+# Protoveres Press — project publication
 
 **Public edition:** https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/  
+**Newsroom Desk:** https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/editor.html  
 **Source folder:** `press/` in `Heheboyme/Protoveres_Divine-Path-Portal`
 
-Protoveres Press is an English-first digital newspaper. It is free to read and does not require an account for public articles. Readers may use browser translation.
+Protoveres Press is an English-first, free-to-read project publication for first-party Protoveres announcements, explainers, research notes and selected project updates. It does not claim to be a licensed press agency or a general news aggregator. Readers may use built-in browser translation.
 
-## Public edition
-The homepage reads the committed `articles.json` file and can also display published articles from the existing Firebase Firestore project when the Press rules are enabled. Static article pages live in `articles/`. The public page includes search, section filters, responsive layouts, a saved light/dark preference, editorial standards and a contact form.
+## Public features
+The site includes responsive layouts, light/dark mode, story search, section filters, a shared Top Trends ribbon, new-story alerts, a project overview, a FAQ, editorial standards, community guidelines and a privacy notice. The alerts mark locally read items in the visitor's browser. Live article trends and notifications use the existing Firebase project after the Firestore rules are deployed.
 
-The launch edition contains three factual project updates dated December 3, 2026. They distinguish the current GitHub Pages deployments from legacy or Firebase-hosted addresses and avoid claiming that all features are identical.
+The initial edition contains three factual project updates dated December 3, 2026. Static article pages have canonical URLs and Article structured data. The sitemap lists the public pages. Search engines choose independently whether to crawl, index or display any page; inclusion in Google results or AI answers cannot be guaranteed.
+
+## Reader submissions and safety
+New public comment submission is currently paused. The UI hides the comment form and the repository-root Firestore rules set public comment creation to `false`. Do not enable it until a responsible adult and qualified local reviewer have checked the service classification, age-safety and privacy requirements that apply.
+
+The public contact form requires the sender to acknowledge the Privacy Notice. Contact messages are private to authorized editors. The Press does not need a reader's phone number, school, identity number, exact home address, password or verification code.
+
+The moderation design provides private reports, warning records, 24-hour and 7-day Press participation suspensions, permanent Press participation restrictions and an appeal queue. Automated language checks are only triage signals. Editors must assess the full context; political disagreement or criticism is not a violation by itself. A Press restriction does not delete the Firebase identity or restrict Protoveres Main Web access.
 
 ## Newsroom Desk
-Open `editor.html` and sign in with Google. Editorial access is checked against a Firestore document; opening the page does not grant editor privileges.
+Open `editor.html` and sign in with Google. Editorial access is checked against `pressEditors/{UID}`; opening the page alone grants no privileges.
 
-To register the first editor:
+To register the first editor, a responsible project owner should:
 1. Sign in at `editor.html` and copy the UID displayed in the access panel.
-2. In Firebase Console, open the existing `protoveres-wiki` project and its Firestore Database.
-3. Create a collection named `pressEditors`, using that UID as the document ID.
+2. In Firebase Console, open the existing `protoveres-wiki` project and Firestore Database.
+3. Create collection `pressEditors`, using the UID as the document ID.
 4. Add a string field `role` with value `editor`.
-5. Publish the repository-root `firestore.rules` file in Firebase Console → Firestore Database → Rules.
-6. Refresh the Newsroom Desk.
-
-The editor can save private drafts, publish or unpublish stories, review reader comments and process newsroom messages. Draft records remain private under the supplied rules.
 
 ## Firebase and security
-The Press reuses the existing Firebase project already used by Protoveres Main Web. Firebase web configuration is public client configuration, not an administrator credential. Never add service-account keys, private tokens or passwords to this repository.
+The Press reuses the Firebase project used by Protoveres Main Web. Firebase web configuration is public client configuration, not an administrator credential. Never add service-account keys, private tokens or passwords to this repository.
 
-GitHub Pages is static hosting. It cannot securely write directly to the GitHub repository. Press publishing and moderation use Firestore after the rules are deployed. Until then, the committed static article edition remains available; live publishing, comments and the contact inbox will show an unavailable state.
+GitHub Pages is static hosting. It cannot securely write directly to the GitHub repository. CMS drafts, publishing, alerts, reports, moderation and the inbox depend on Firestore rules in the shared project.
 
-Reader comments require Google sign-in and are created with status `pending`. Editors approve them before they become public. Contact submissions are private to editors.
+**Rules deployment caution:** the repository-root `firestore.rules` is a reference copy. Before publishing, compare it against the live Firebase Console rules, save a backup and merge Press blocks without overwriting any Main Web rules that changed after the repo copy. Review the final rules with a responsible adult and qualified reviewer. The file `firestore-rules-extension.txt` is only a note and is not a rules file to paste.
+
+The repository currently disables creation of public comments. Keep that setting until the relevant service, child-safety and privacy requirements are reviewed. Do not say the rules are active until an authorized owner has actually published them in Firebase Console.
 
 ## Article data
-Static entries in `articles.json` use `id`, `title`, `excerpt`, `category`, `date`, `readTime`, `author`, `url` and `status`. Only public stories should be placed in the published list. Do not insert drafts or private reader information. Update `sitemap.xml` when adding a static story page.
+Static stories are listed in `articles.json` using `id`, `title`, `excerpt`, `category`, `date`, `readTime`, `author`, `url` and `status`. Editors can mark selected Firestore stories for Top Trends. Only public stories belong in the published list. Update `press/sitemap.xml` and root `sitemap.xml` when adding static pages.
 
 ## Hosting
-The Press page is published at `/press/` inside the Main Web GitHub Pages project. The older nested path `/press/press/` redirects to the canonical page. The existing Firebase-hosted O-Ta-Ko and Protoveres services are separate deployments and are not replaced by this Press subfolder.
+The Press is published at `/press/` inside the Main Web GitHub Pages project. The older nested `/press/press/` path redirects to the canonical address. The Firebase-hosted O-Ta-Ko and Protoveres services are separate deployments and are not replaced by this Press subfolder.
