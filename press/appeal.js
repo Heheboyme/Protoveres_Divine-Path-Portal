@@ -19,11 +19,11 @@ $("appealSignIn").addEventListener("click",async()=>{try{await signInWithPopup(a
 $("appealForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!user)return;
- const message=$("appealMessage").value.trim();
- if(message.length<20){$("appealStatus").textContent="Please provide at least 20 characters so an editor can understand the appeal.";return}
+ const message=$("appealMessage").value.trim();\n const privacyConsent=$("appealPrivacyConsent").checked;\n const guardianAck=$("appealGuardianAck").checked;
+ if(message.length<20){$("appealStatus").textContent="Please provide at least 20 characters so an editor can understand the appeal.";return}\n if(!privacyConsent||!guardianAck){$("appealStatus").textContent="Please confirm the Privacy Notice and the parent/guardian statement before submitting.";return}
  $("appealSubmit").disabled=true;$("appealStatus").textContent="Submitting…";
  try{
-  await addDoc(collection(db,"pressAppeals"),{uid:user.uid,displayName:user.displayName||"Press reader",message,statusAtSubmission:status?.status||"unknown",status:"pending",createdAt:serverTimestamp()});
+  await addDoc(collection(db,"pressAppeals"),{uid:user.uid,displayName:user.displayName||"Press reader",message,privacyConsent:true,guardianAck:true,statusAtSubmission:status?.status||"unknown",status:"pending",createdAt:serverTimestamp()});
   $("appealForm").reset();$("appealStatus").textContent="Your appeal has been sent for review. Thank you.";
  }catch(error){console.error(error);$("appealStatus").textContent="The appeal inbox is not active yet. Please try again after the Press Firestore rules are published."}
  finally{$("appealSubmit").disabled=!user}
