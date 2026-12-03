@@ -1,11 +1,13 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { initializePressShell } from "./site-shell.js";
 
 const $ = (id) => document.getElementById(id);
 const escapeHTML = (value = "") => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+initializePressShell(db);
 const html = document.documentElement;
 let allStories = [];
 let activeFilter = "All";
