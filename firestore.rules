@@ -272,6 +272,10 @@ service cloud.firestore {
       allow read: if resource.data.status == "approved"
         || isPressEditor()
         || (request.auth != null && resource.data.authorUid == request.auth.uid);
+      // Public comment submission is paused until the service classification,
+      // age-safety and privacy requirements have been reviewed.
+      allow create: if false;
+      /* Previous signed-in pending-comment rule intentionally disabled:
       allow create: if request.auth != null
         && !isPressSuspended()
         && request.resource.data.authorUid == request.auth.uid
@@ -280,6 +284,7 @@ service cloud.firestore {
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 1200
         && request.resource.data.status == "pending";
+      */
       allow update: if isPressEditor();
       allow delete: if isPressEditor()
         || (request.auth != null
