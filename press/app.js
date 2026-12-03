@@ -128,7 +128,11 @@ $("contactForm").addEventListener("submit",async event => {
   const name = $("contactName").value.trim();
   const email = $("contactEmail").value.trim();
   const message = $("contactMessage").value.trim();
-  if (!name || !email || !message) return;
+  const consent = $("contactConsent")?.checked === true;
+  if (!name || !email || !message || !consent) {
+    status.textContent = "Please complete the message and confirm the Privacy Notice before sending.";
+    return;
+  }
   button.disabled = true;
   button.textContent = "Sending…";
   status.textContent = "Sending your message securely to the newsroom…";
