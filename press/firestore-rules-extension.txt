@@ -1,70 +1,26 @@
-// =========================================================
-    // PROTOVERES PRESS — EDITOR ACCESS
-    // The first editor is registered manually in pressEditors/{uid}.
-    // =========================================================
-    function isPressEditor() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/pressEditors/$(request.auth.uid))
-        && get(/databases/$(database)/documents/pressEditors/$(request.auth.uid)).data.role == "editor";
-    }
-// =========================================================
-    // PROTOVERES PRESS
-    // =========================================================
-    match /pressEditors/{uid} {
-      // An authenticated user may inspect only their own editor record.
-      allow get: if request.auth != null && request.auth.uid == uid;
-      allow list: if isPressEditor();
-      // Editor membership is provisioned in Firebase Console by the project owner.
-      allow create, update, delete: if false;
-    }
+PROTO VERES PRESS — FIRESTORE RULES NOTE
 
-    match /pressArticles/{articleId} {
-      // The public may read published stories; drafts are editor-only.
-      allow read: if resource.data.status == "published" || isPressEditor();
-      allow create: if isPressEditor()
-        && request.resource.data.authorUid == request.auth.uid
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 150
-        && request.resource.data.slug is string
-        && request.resource.data.excerpt is string
-        && request.resource.data.content is string
-        && request.resource.data.status in ["draft", "published"];
-      allow update: if isPressEditor()
-        && request.resource.data.authorUid == resource.data.authorUid
-        && request.resource.data.status in ["draft", "published"];
-      allow delete: if isPressEditor();
-    }
+This is a safety note, not a copy-paste rules file.
 
-    match /pressComments/{commentId} {
-      // Public queries must filter to approved comments.
-      allow read: if resource.data.status == "approved"
-        || isPressEditor()
-        || (request.auth != null && resource.data.authorUid == request.auth.uid);
-      allow create: if request.auth != null
-        && request.resource.data.authorUid == request.auth.uid
-        && request.resource.data.articleSlug is string
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 1200
-        && request.resource.data.status == "pending";
-      allow update: if isPressEditor();
-      allow delete: if isPressEditor()
-        || (request.auth != null
-          && resource.data.authorUid == request.auth.uid
-          && resource.data.status == "pending");
-    }
+The repository-root file firestore.rules is the current combined reference for Main Web and Protoveres Press. It contains existing Main Web rules as well as Press collections:
+- pressEditors
+- pressArticles
+- pressComments (public comment creation is explicitly disabled)
+- pressInbox (requires consent: true)
+- pressNotifications
+- pressUserStatus
+- pressReports
+- pressModLog
+- pressAppeals
 
-    match /pressInbox/{messageId} {
-      // Public can submit a short message but cannot read the newsroom inbox.
-      allow create: if request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 60
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 120
-        && request.resource.data.message is string
-        && request.resource.data.message.size() > 0
-        && request.resource.data.message.size() <= 2000
-        && request.resource.data.status == "new";
-      allow read, update, delete: if isPressEditor();
-    }
+Before publishing:
+1. Open Firebase Console → project protoveres-wiki → Firestore Database → Rules.
+2. Save a copy of the currently active rules.
+3. Compare the active rules with the repository-root firestore.rules.
+4. Merge missing Press blocks and helpers into the active rules. Preserve any Main Web changes that exist in Firebase but are not in the repository.
+5. Review the final rules with a responsible adult and a qualified reviewer before clicking Publish.
+6. Confirm that Main Web accounts, posts, notifications and chat still work after publishing.
+
+Do not paste this note into Firebase. Do not replace the active rules until you have checked for differences. Publishing rules changes applies to the shared Firebase project used by Protoveres Main Web.
+
+The Press rules are currently designed to pause new public comments. Warnings and restrictions apply only to participation on Protoveres Press and must not be used to delete or disable a Firebase account or Main Web access.
