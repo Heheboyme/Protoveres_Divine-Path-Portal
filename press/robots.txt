@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://heheboyme.github.io/Protoveres_Divine-Path-Portal/press/sitemap.xml
