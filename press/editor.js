@@ -23,7 +23,7 @@ function resetForm(){
 }
 $("storyCoverUrl").addEventListener("input",()=>{
  const value=$("storyCoverUrl").value.trim();
- if(!value){setCoverPreview(removeExistingCover?null:existingCoverUrl||null);$("formStatus").textContent="";$("formStatus").classList.remove("error");return}
+ if(!value){removeExistingCover=!!existingCoverUrl;setCoverPreview(removeExistingCover?null:existingCoverUrl||null);$("formStatus").textContent=removeExistingCover?"The cover image will be removed when you save this story.":"";$("formStatus").classList.remove("error");return}
  try{
   const url=new URL(value);
   if(url.protocol!=="https:")throw new Error("HTTPS required");
