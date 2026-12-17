@@ -110,6 +110,13 @@ async function loadDynamicArticle() {
   $("articleCategory").textContent = s.category || "News";
   $("articleDate").textContent = s.dateLabel || (s.publishedAt?.toDate?.() ? s.publishedAt.toDate().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}) : "Latest edition");
   $("articleAuthor").textContent = s.authorName || "Protoveres Press News Desk";
+  const hero=$("articleCover");
+  hero.replaceChildren();hero.classList.remove("has-cover");
+  if(typeof s.coverImageUrl==="string" && /^https:\/\//i.test(s.coverImageUrl)){
+    const cover=document.createElement("img");
+    cover.src=s.coverImageUrl;cover.alt=(s.title||"Story")+" cover image";cover.loading="eager";
+    hero.append(cover);hero.classList.add("has-cover");
+  }
   document.title = (s.title || "Story") + " | Protoveres Press";
   const description = document.querySelector('meta[name="description"]');
   if (description) description.content = s.excerpt || s.title || "A Protoveres project update.";
