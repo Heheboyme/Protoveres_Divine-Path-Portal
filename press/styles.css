@@ -67,3 +67,9 @@ html[data-theme="dark"]{color-scheme:dark;--ink:#e5ebf1;--muted:#a7b4c0;--faint:
 
 .contact-hold{padding:20px;background:var(--soft);border-left:3px solid var(--gold);align-self:stretch}
 .contact-hold p{margin:7px 0;color:var(--muted);font-size:11px;line-height:1.7}
+
+
+/* Article-specific cover images */
+.story-art-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover}
+.story-art.has-cover:before,.lead-art.has-cover:before,.story-art.has-cover:after,.lead-art.has-cover:after{display:none}
+.lead-art.has-cover .art-tag,.story-art.has-cover .art-tag{z-index:2}
