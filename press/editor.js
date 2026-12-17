@@ -1,17 +1,43 @@
 import { initializeApp,getApps } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import { getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import { getFirestore,doc,getDoc,collection,addDoc,getDocs,query,where,serverTimestamp,updateDoc,deleteDoc,setDoc,Timestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { initializePressShell } from "./site-shell.js";
-const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 initializePressShell(db);
 const $=id=>document.getElementById(id);
-let user=null,isEditor=false,editId=null;
+let user=null,isEditor=false,editId=null,selectedCoverFile=null,removeExistingCover=false,existingCoverUrl="",existingCoverPath="",coverPreviewObjectUrl=null;
 
 $("signInButton").addEventListener("click",async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("identityText").textContent=e.code==="auth/unauthorized-domain"?"This domain is not authorized in Firebase Authentication.":"Sign-in failed. Please try again."}});
 $("signOutButton").addEventListener("click",()=>signOut(auth));
 $("copyUid").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(user.uid);$("copyUid").textContent="Copied"}catch{$("copyUid").textContent="Select and copy the UID"}});
-function resetForm(){editId=null;$("storyForm").reset();$("formHeading").textContent="Create a story";$("formStatus").textContent="";$("storySlug").disabled=false}
+function setCoverPreview(url,temporary=false){
+ if(coverPreviewObjectUrl){URL.revokeObjectURL(coverPreviewObjectUrl);coverPreviewObjectUrl=null}
+ const image=$("coverPreviewImage"),empty=$("coverPreviewEmpty");
+ if(url){image.src=url;image.hidden=false;empty.hidden=true;if(temporary)coverPreviewObjectUrl=url}
+ else{image.removeAttribute("src");image.hidden=true;empty.hidden=false}
+}
+function resetForm(){
+ editId=null;selectedCoverFile=null;removeExistingCover=false;existingCoverUrl="";existingCoverPath="";
+ $("storyForm").reset();$("formHeading").textContent="Create a story";$("formStatus").textContent="";$("formStatus").classList.remove("error");$("storySlug").disabled=false;
+ setCoverPreview(null);
+}
+$("storyCover").addEventListener("change",event=>{
+ const file=event.target.files?.[0]||null;
+ if(!file)return;
+ const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+ if(!allowed.includes(file.type)||file.size>8*1024*1024){
+  $("formStatus").textContent="Choose a JPG, PNG, WebP or GIF image no larger than 8 MB.";
+  $("formStatus").classList.add("error");event.target.value="";selectedCoverFile=null;setCoverPreview(existingCoverUrl&&!removeExistingCover?existingCoverUrl:null);return;
+ }
+ selectedCoverFile=file;removeExistingCover=false;$("formStatus").textContent="";$("formStatus").classList.remove("error");
+ setCoverPreview(URL.createObjectURL(file),true);
+});
+$("removeCover").addEventListener("click",()=>{
+ selectedCoverFile=null;removeExistingCover=true;$("storyCover").value="";setCoverPreview(null);
+ $("formStatus").textContent="The cover image will be removed when you save this story.";
+});
 $("clearForm").addEventListener("click",resetForm);
 $("storyTitle").addEventListener("input",()=>{if(editId)return;$("storySlug").value=$("storyTitle").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90)});
 
@@ -28,22 +54,48 @@ async function saveStory(status){
  if(!title||!slug||!excerpt||!content){$("formStatus").textContent="Complete the headline, slug, summary and article body first.";return}
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){$("formStatus").textContent="Use a slug with lowercase letters, numbers and hyphens only.";return}
  const record={title,slug,excerpt,content,category,status,trending:$("storyTrending").checked,authorUid:user.uid,authorName:user.displayName||"Protoveres Press Editor",updatedAt:serverTimestamp()};
+ let uploadedCoverRef=null,savedToFirestore=false;
  try{
   let previousStatus="draft";
+  const articleRef=editId?doc(db,"pressArticles",editId):doc(collection(db,"pressArticles"));
   if(editId){
-   const before=await getDoc(doc(db,"pressArticles",editId));
+   const before=await getDoc(articleRef);
    previousStatus=before.exists()?before.data().status:"draft";
-   await updateDoc(doc(db,"pressArticles",editId),{...record,...(status==="published"?{publishedAt:serverTimestamp()}: {})});
-  }else{
-   record.createdAt=serverTimestamp();if(status==="published")record.publishedAt=serverTimestamp();
-   const r=await addDoc(collection(db,"pressArticles"),record);editId=r.id;
   }
+  const oldCoverPath=existingCoverPath;
+  const coverPatch={};
+  if(selectedCoverFile){
+   $("formStatus").textContent="Uploading cover image…";
+   const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[selectedCoverFile.type];
+   uploadedCoverRef=storageRef(storage,"press-covers/"+articleRef.id+"/"+Date.now()+"."+ext);
+   await uploadBytes(uploadedCoverRef,selectedCoverFile,{contentType:selectedCoverFile.type,cacheControl:"public,max-age=31536000"});
+   coverPatch.coverImageUrl=await getDownloadURL(uploadedCoverRef);
+   coverPatch.coverImagePath=uploadedCoverRef.fullPath;
+  }else if(removeExistingCover){
+   coverPatch.coverImageUrl=null;coverPatch.coverImagePath=null;
+  }
+  Object.assign(record,coverPatch);
+  if(status==="published")record.publishedAt=serverTimestamp();
+  if(editId)await updateDoc(articleRef,record);
+  else{record.createdAt=serverTimestamp();await setDoc(articleRef,record);editId=articleRef.id;}
+  savedToFirestore=true;
+  if((selectedCoverFile||removeExistingCover)&&oldCoverPath&&oldCoverPath!==record.coverImagePath){
+   await deleteObject(storageRef(storage,oldCoverPath)).catch(error=>console.info("Old cover cleanup skipped",error?.code||error));
+  }
+  if(selectedCoverFile){existingCoverUrl=coverPatch.coverImageUrl;existingCoverPath=coverPatch.coverImagePath;}
+  else if(removeExistingCover){existingCoverUrl="";existingCoverPath="";}
+  selectedCoverFile=null;removeExistingCover=false;$("storyCover").value="";setCoverPreview(existingCoverUrl||null);
   if(status==="published"&&previousStatus!=="published")await publishAlert(editId,title,excerpt);
   $("formStatus").textContent=status==="published"?"Story published. A news alert has been created.":"Draft saved privately.";
   $("formStatus").classList.remove("error");
   $("formHeading").textContent="Editing: "+title;
   await loadArchive();
- }catch(e){console.error(e);$("formStatus").textContent="Save failed. Check Firestore Rules and this editor's access.";$("formStatus").classList.add("error")}
+ }catch(e){
+  if(uploadedCoverRef&&!savedToFirestore)await deleteObject(uploadedCoverRef).catch(()=>{});
+  console.error(e);
+  $("formStatus").textContent=e?.code==="storage/unauthorized"?"Cover upload was denied. Publish the Press Storage Rules from press/storage.rules, then try again.":"Save failed. Check Firestore/Storage Rules and this editor's access.";
+  $("formStatus").classList.add("error");
+ }
 }
 $("saveDraft").addEventListener("click",()=>saveStory("draft"));
 $("publishStory").addEventListener("click",()=>saveStory("published"));
@@ -60,7 +112,7 @@ async function loadArchive(){
    const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");
    title.textContent=s.title||"Untitled";meta.textContent=(s.category||"News")+" · "+(s.status||"draft");info.append(title,meta);
    const actions=document.createElement("div");actions.className="row-actions";
-   const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>{editId=s.id;$("storyTitle").value=s.title||"";$("storySlug").value=s.slug||"";$("storySlug").disabled=true;$("storyExcerpt").value=s.excerpt||"";$("storyContent").value=s.content||"";$("storyCategory").value=s.category||"Project updates";$("storyTrending").checked=!!s.trending;$("formHeading").textContent="Editing: "+(s.title||"Untitled");window.scrollTo({top:0,behavior:"smooth"})});
+   const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>{editId=s.id;selectedCoverFile=null;removeExistingCover=false;existingCoverUrl=s.coverImageUrl||"";existingCoverPath=s.coverImagePath||"";$("storyCover").value="";setCoverPreview(existingCoverUrl||null);$("storyTitle").value=s.title||"";$("storySlug").value=s.slug||"";$("storySlug").disabled=true;$("storyExcerpt").value=s.excerpt||"";$("storyContent").value=s.content||"";$("storyCategory").value=s.category||"Project updates";$("storyTrending").checked=!!s.trending;$("formHeading").textContent="Editing: "+(s.title||"Untitled");window.scrollTo({top:0,behavior:"smooth"})});
    const status=document.createElement("button");status.className="primary";status.textContent=s.status==="published"?"Unpublish":"Publish";
    status.addEventListener("click",async()=>{try{
      const next=s.status==="published"?"draft":"published";
