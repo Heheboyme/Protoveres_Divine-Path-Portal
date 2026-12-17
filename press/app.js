@@ -52,7 +52,8 @@ function meta(story) {
 }
 function card(story) {
   const url = escapeHTML(storyUrl(story));
-  return `<article class="story-card"><a class="story-card-link" href="${url}"><div class="story-art" aria-hidden="true"><span class="art-tag">${escapeHTML(story.category || "News")}</span></div><div class="story-card-copy"><span class="article-category">${escapeHTML(story.category || "News")}</span><h3>${escapeHTML(story.title || "Untitled story")}</h3><p>${escapeHTML(story.excerpt || "")}</p>${meta(story)}</div></a></article>`;
+  const cover = story.coverImageUrl ? `<img class="story-art-image" src="${escapeHTML(story.coverImageUrl)}" alt="" loading="lazy">` : "";
+  return `<article class="story-card"><a class="story-card-link" href="${url}"><div class="story-art ${cover ? "has-cover" : ""}" aria-hidden="true">${cover}<span class="art-tag">${escapeHTML(story.category || "News")}</span></div><div class="story-card-copy"><span class="article-category">${escapeHTML(story.category || "News")}</span><h3>${escapeHTML(story.title || "Untitled story")}</h3><p>${escapeHTML(story.excerpt || "")}</p>${meta(story)}</div></a></article>`;
 }
 function lead(story) {
   if (!story) {
@@ -61,7 +62,8 @@ function lead(story) {
     return;
   }
   $("leadStory").classList.remove("skeleton");
-  $("leadStory").innerHTML = `<a class="story-card-link" href="${escapeHTML(storyUrl(story))}"><div class="lead-art"><span class="art-tag">LEAD STORY · ${escapeHTML(story.category || "News")}</span></div><div class="lead-copy"><span class="article-category">${escapeHTML(story.category || "News")}</span><h2>${escapeHTML(story.title)}</h2><p>${escapeHTML(story.excerpt || "")}</p>${meta(story)}</div></a>`;
+  const cover = story.coverImageUrl ? `<img class="story-art-image" src="${escapeHTML(story.coverImageUrl)}" alt="" loading="eager">` : "";
+  $("leadStory").innerHTML = `<a class="story-card-link" href="${escapeHTML(storyUrl(story))}"><div class="lead-art ${cover ? "has-cover" : ""}">${cover}<span class="art-tag">LEAD STORY · ${escapeHTML(story.category || "News")}</span></div><div class="lead-copy"><span class="article-category">${escapeHTML(story.category || "News")}</span><h2>${escapeHTML(story.title)}</h2><p>${escapeHTML(story.excerpt || "")}</p>${meta(story)}</div></a>`;
 }
 function renderTop(stories) {
   $("topStories").innerHTML = stories.slice(0,3).map(s => `<article class="top-story"><span class="article-category">${escapeHTML(s.category || "News")}</span><h3><a href="${escapeHTML(storyUrl(s))}">${escapeHTML(s.title)}</a></h3><p>${escapeHTML(s.excerpt || "")}</p>${meta(s)}</article>`).join("") || '<p class="empty-card">More stories are on the way.</p>';
