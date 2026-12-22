@@ -299,9 +299,21 @@ service cloud.firestore {
       allow read, update, delete: if isPressEditor();
     }
 
+    match /pressPushTokens/{tokenId} {
+      // Readers can manage only their own optional Press push subscription.
+      allow create, update: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token.size() <= 4096;
+      allow get, list, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
+
     match /pressNotifications/{notificationId} {
       allow read: if resource.data.visibility == "public" || isPressEditor();
       allow create: if isPressEditor()
+        && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.visibility == "public"
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
