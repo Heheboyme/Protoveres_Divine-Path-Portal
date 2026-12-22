@@ -20,7 +20,6 @@ const CORE_ASSETS = [
   new URL("app-icon-192.png", self.registration.scope).href,
   new URL("app-icon-512.png", self.registration.scope).href,
   new URL("styles.css", self.registration.scope).href,
-  new URL("pwa.js", self.registration.scope).href,
   new URL("app.js", self.registration.scope).href,
   new URL("story.js", self.registration.scope).href,
   new URL("editor.js", self.registration.scope).href,
