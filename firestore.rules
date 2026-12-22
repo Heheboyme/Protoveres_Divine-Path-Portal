@@ -301,7 +301,13 @@ service cloud.firestore {
 
     match /pressPushTokens/{tokenId} {
       // Readers can manage only their own optional Press push subscription.
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token.size() <= 4096;
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.token is string
         && request.resource.data.token.size() > 0
