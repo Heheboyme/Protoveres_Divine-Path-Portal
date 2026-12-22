@@ -8,7 +8,7 @@ const PUBLIC_COMMENTS_ENABLED = false;
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-initializePressShell(db);
+initializePressShell(db,auth);
 const $ = id => document.getElementById(id);
 const safeText = value => String(value ?? "");
 let currentUser = null;
