@@ -1,10 +1,10 @@
 import { initializeApp,getApps } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import { getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import { getFirestore,doc,getDoc,collection,addDoc,getDocs,query,where,serverTimestamp,updateDoc,deleteDoc,setDoc,Timestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
+import { firebaseConfig, pressPushWorkerEndpoint } from "./firebase-config.js";
 import { initializePressShell } from "./site-shell.js";
 const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-initializePressShell(db);
+initializePressShell(db,auth);
 const $=id=>document.getElementById(id);
 let user=null,isEditor=false,editId=null,existingCoverUrl="",removeExistingCover=false;
 
@@ -42,11 +42,25 @@ $("clearForm").addEventListener("click",resetForm);
 $("storyTitle").addEventListener("input",()=>{if(editId)return;$("storySlug").value=$("storyTitle").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90)});
 
 async function publishAlert(articleId,title,excerpt){
-  await addDoc(collection(db,"pressNotifications"),{
+  const alertRef=await addDoc(collection(db,"pressNotifications"),{
     type:"new-article",title:"New story: "+title,body:excerpt||"A new story has been published.",
     articleId,href:"./story.html?id="+encodeURIComponent(articleId),
-    visibility:"public",createdAt:serverTimestamp()
+    createdByUid:user.uid,visibility:"public",createdAt:serverTimestamp()
   });
+  try{
+    const idToken=await user.getIdToken();
+    const response=await fetch(pressPushWorkerEndpoint,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},
+      body:JSON.stringify({action:"press-publish",notificationId:alertRef.id})
+    });
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw new Error(result.error||"Press push delivery failed.");
+    return {id:alertRef.id,sent:Number(result.sent||0),totalTokens:Number(result.totalTokens||0),failed:Number(result.failed||0)};
+  }catch(error){
+    console.warn("Press alert was created, but browser push could not be confirmed.",error);
+    return {id:alertRef.id,pushFailed:true};
+  }
 }
 async function saveStory(status){
  if(!isEditor||!user)return;
@@ -63,6 +77,7 @@ async function saveStory(status){
  else if(removeExistingCover)record.coverImageUrl=null;
  try{
   let previousStatus="draft";
+  let pushResult=null;
   if(editId){
    const before=await getDoc(doc(db,"pressArticles",editId));
    previousStatus=before.exists()?before.data().status:"draft";
@@ -75,8 +90,8 @@ async function saveStory(status){
   removeExistingCover=false;
   $("storyCoverUrl").value=existingCoverUrl;
   setCoverPreview(existingCoverUrl||null);
-  if(status==="published"&&previousStatus!=="published")await publishAlert(editId,title,excerpt);
-  $("formStatus").textContent=status==="published"?"Story published. A news alert has been created.":"Draft saved privately.";
+  if(status==="published"&&previousStatus!=="published")pushResult=await publishAlert(editId,title,excerpt);
+  $("formStatus").textContent=status!=="published"?"Draft saved privately.":pushResult?.pushFailed?"Story published. The in-page alert is live, but browser push could not be confirmed.":pushResult?(pushResult.totalTokens?"Story published. Browser alerts sent to "+pushResult.sent+" of "+pushResult.totalTokens+" subscribed devices.":"Story published. The in-page alert is live; no browser alert devices are subscribed yet."):"Story updated. Its existing Press alert remains available in the news panel.";
   $("formStatus").classList.remove("error");
   $("formHeading").textContent="Editing: "+title;
   await loadArchive();
